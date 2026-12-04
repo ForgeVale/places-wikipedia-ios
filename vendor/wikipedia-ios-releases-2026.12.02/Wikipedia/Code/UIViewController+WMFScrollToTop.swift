@@ -1,0 +1,5 @@
+extension UITableViewController {
+}
+
+extension UICollectionViewController {
+}

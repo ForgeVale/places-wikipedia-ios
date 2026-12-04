@@ -1,0 +1,2 @@
+public extension NSTextAttachment {
+}

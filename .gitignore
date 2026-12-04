@@ -1,0 +1,14 @@
+# Private assignment notes (not for submission)
+temp/
+
+# macOS
+.DS_Store
+
+# Downloaded archives
+*.zip
+
+# Xcode (assignment + vendored projects)
+DerivedData/
+build/
+*.xcuserstate
+**/xcuserdata/

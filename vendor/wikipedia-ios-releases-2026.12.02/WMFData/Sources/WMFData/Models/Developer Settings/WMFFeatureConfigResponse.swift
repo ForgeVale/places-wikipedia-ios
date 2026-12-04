@@ -1,0 +1,223 @@
+import Foundation
+
+public struct WMFFeatureConfigResponse: Codable, Sendable {
+    
+    public struct Common: Codable, Sendable {
+        public let yir: [YearInReview]
+        
+        public struct YearInReview: Codable, Sendable {
+            
+            public struct TopReadPercentage: Codable, Sendable {
+                public let identifier: String
+                public let min: Int
+                public let max: Int?
+            }
+            
+            public let year: Int
+            public let activeStartDateString: String
+            public let activeEndDateString: String
+            public let dataStartDateString: String
+            public let dataEndDateString: String
+            /// The period for the edit slides. Not in the 2025 config, so it is optional. A `var` with a
+            /// default, so the memberwise init does not need it.
+            public var contribStartDateString: String? = nil
+            public var contribEndDateString: String? = nil
+            public let languages: Int
+            public let articles: Int
+            public let savedArticlesApps: Int
+            /// Not in the 2025 config, so it is optional. The config key is `editors`, the same key Android reads.
+            public let volunteerEditors: Int?
+            public let viewsApps: Int
+            public let editsApps: Int
+            public let editsPerMinute: Int
+            public let averageArticlesReadPerYear: Int
+            public let edits: Int
+            public let editsEN: Int
+            public let hoursReadEN: Int
+            public let yearsReadEN: Int
+            public let topReadEN: [String]
+            public let topReadPercentages: [TopReadPercentage]
+            public let bytesAddedEN: Int
+            public let hideCountryCodes: [String]
+            public let hideDonateCountryCodes: [String]
+            
+            enum CodingKeys: String, CodingKey {
+                case year
+                case activeStartDateString = "activeStartDate"
+                case activeEndDateString = "activeEndDate"
+                case dataStartDateString = "dataStartDate"
+                case dataEndDateString = "dataEndDate"
+                case contribStartDateString = "contribStartDate"
+                case contribEndDateString = "contribEndDate"
+                case languages
+                case articles
+                case savedArticlesApps
+                case volunteerEditors = "editors"
+                case viewsApps
+                case editsApps
+                case editsPerMinute
+                case averageArticlesReadPerYear
+                case edits
+                case editsEN
+                case hoursReadEN
+                case yearsReadEN
+                case topReadEN
+                case topReadPercentages
+                case bytesAddedEN
+                case hideCountryCodes
+                case hideDonateCountryCodes
+            }
+
+            var activeStartDate: Date? {
+                let dateFormatter = DateFormatter.mediaWikiAPIDateFormatter
+                return dateFormatter.date(from: activeStartDateString)
+            }
+            
+            var activeEndDate: Date? {
+                let dateFormatter = DateFormatter.mediaWikiAPIDateFormatter
+                return dateFormatter.date(from: activeEndDateString)
+            }
+            
+            var dataStartDate: Date? {
+                let dateFormatter = DateFormatter.mediaWikiAPIDateFormatter
+                return dateFormatter.date(from: dataStartDateString)
+            }
+            
+            var dataEndDate: Date? {
+                let dateFormatter = DateFormatter.mediaWikiAPIDateFormatter
+                return dateFormatter.date(from: dataEndDateString)
+            }
+
+            var contribStartDate: Date? {
+                contribStartDateString.flatMap { DateFormatter.mediaWikiAPIDateFormatter.date(from: $0) }
+            }
+
+            var contribEndDate: Date? {
+                contribEndDateString.flatMap { DateFormatter.mediaWikiAPIDateFormatter.date(from: $0) }
+            }
+            
+            func isActive(for date: Date) -> Bool {
+
+                guard let activeStartDate = activeStartDate, let activeEndDate = activeEndDate else {
+                    return false
+                }
+
+                // While the developer settings flag for this config's year is on, skip only the start
+                // date, so testers see the feature before launch. The end date still applies. Each
+                // year has its own flag so that an old flag cannot force a new config active. The
+                // 2025 force flag went with the 2025 UI, so only 2026 has one.
+                if year == 2026, WMFDeveloperSettingsDataController.shared.forceYiREntryPoint2026 {
+                    return date <= activeEndDate
+                }
+
+                return date >= activeStartDate && date <= activeEndDate
+            }
+
+            /// The "top X%" of readers globally that `readCount` puts the reader in, for example `50`
+            /// or `0.01`. The value comes from the `topReadPercentages` buckets. It is `nil` when the
+            /// count is not in a bucket, thus below the 50th percentile.
+            public func topReadPercentage(forReadCount readCount: Int) -> Double? {
+                let bucket = topReadPercentages.first { bucket in
+                    readCount >= bucket.min && readCount <= (bucket.max ?? .max)
+                }
+                return bucket.flatMap { Double($0.identifier) }
+            }
+        }
+        
+        public func yir(year: Int) -> YearInReview? {
+            return yir.first { $0.year == year }
+        }
+        
+        public init(yir: [YearInReview]) {
+            self.yir = yir
+        }
+
+        // Each key belongs to a group of app versions. Apps up to 2026.11.24 read `yir` or `yirv2`,
+        // and cannot read `iosv1.yirMinAppVersion`. This app reads only `yirv3`, so the remote
+        // config can turn off Year in Review for the older apps and keep it for this one.
+        enum CodingKeys: String, CodingKey {
+            case yir = "yirv3"
+        }
+
+        // A config without `yirv3`, such as the test wiki config, must still decode, because the
+        // other features read the same response.
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            yir = try container.decodeIfPresent([YearInReview].self, forKey: .yir) ?? []
+        }
+    }
+    
+    public struct IOS: Codable, Sendable {
+        public let hCaptcha: HCaptcha?
+        public let visualEditorEnabled: Bool?
+        public let semanticSearchLanguages: [String]
+        public let semanticSearchEnabled: Bool?
+        /// Turns the Discover experiment on. Nil keeps the experiment off.
+        public let discoverExperimentEnabled: Bool?
+        /// The share of readers in the Discover experiment's control group, 0 to 100. Nil keeps
+        /// the app default.
+        public let discoverExperimentControlPercentage: Int?
+        /// The lowest build number (CFBundleVersion) of the App Store app that shows Year in Review.
+        /// Android reads the same key from `androidv1`.
+        public let yirMinAppVersion: Int?
+        
+        public struct HCaptcha: Codable, Sendable {
+            public let baseURL: String
+            public let jsSrc: String
+            public let endpoint: String
+            public let assethost: String
+            public let imghost: String
+            public let reportapi: String
+            public let sentry: Bool
+            public let apiKey: String
+            public let editApiKey: String?
+        }
+
+        public init(hCaptcha: HCaptcha?, visualEditorEnabled: Bool? = nil, semanticSearchLanguages: [String] = [], semanticSearchEnabled: Bool? = nil, discoverExperimentEnabled: Bool? = nil, discoverExperimentControlPercentage: Int? = nil, yirMinAppVersion: Int? = nil) {
+            self.hCaptcha = hCaptcha
+            self.visualEditorEnabled = visualEditorEnabled
+            self.semanticSearchLanguages = semanticSearchLanguages
+            self.semanticSearchEnabled = semanticSearchEnabled
+            self.discoverExperimentEnabled = discoverExperimentEnabled
+            self.discoverExperimentControlPercentage = discoverExperimentControlPercentage
+            self.yirMinAppVersion = yirMinAppVersion
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case hCaptcha
+            case visualEditorEnabled
+            case semanticSearchLanguages = "semanticSearchLanguagesv2"
+            case semanticSearchEnabled = "semanticSearchEnabledv2"
+            case discoverExperimentEnabled
+            case discoverExperimentControlPercentage
+            case yirMinAppVersion
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            hCaptcha = try container.decodeIfPresent(HCaptcha.self, forKey: .hCaptcha)
+            visualEditorEnabled = try container.decodeIfPresent(Bool.self, forKey: .visualEditorEnabled)
+            semanticSearchLanguages = try container.decodeIfPresent([String].self, forKey: .semanticSearchLanguages) ?? []
+            semanticSearchEnabled = try container.decodeIfPresent(Bool.self, forKey: .semanticSearchEnabled)
+            discoverExperimentEnabled = try container.decodeIfPresent(Bool.self, forKey: .discoverExperimentEnabled)
+            discoverExperimentControlPercentage = try container.decodeIfPresent(Int.self, forKey: .discoverExperimentControlPercentage)
+            yirMinAppVersion = try container.decodeIfPresent(Int.self, forKey: .yirMinAppVersion)
+        }
+    }
+    
+    public let common: Common
+    public let ios: IOS
+    var cachedDate: Date?
+    
+    enum CodingKeys: String, CodingKey {
+        case common = "commonv1"
+        case ios = "iosv1"
+        case cachedDate
+    }
+    
+    public init(common: WMFFeatureConfigResponse.Common, ios: WMFFeatureConfigResponse.IOS, cachedDate: Date? = nil) {
+        self.common = common
+        self.ios = ios
+        self.cachedDate = cachedDate
+    }
+}
