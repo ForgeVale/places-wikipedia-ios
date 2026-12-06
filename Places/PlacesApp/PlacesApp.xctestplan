@@ -1,0 +1,46 @@
+{
+  "configurations" : [
+    {
+      "id" : "2AF31DED-4941-4E64-B614-58EEE1D34E30",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testInteropMode" : "complete",
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:PlacesApp.xcodeproj",
+        "identifier" : "EE9B669130C5752300E1D05D",
+        "name" : "PlacesAppTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:..\/Packages\/PlacesKit",
+        "identifier" : "PlacesPresentationTests",
+        "name" : "PlacesPresentationTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:..\/Packages\/PlacesKit",
+        "identifier" : "PlacesDomainTests",
+        "name" : "PlacesDomainTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:..\/Packages\/PlacesKit",
+        "identifier" : "PlacesDataTests",
+        "name" : "PlacesDataTests"
+      }
+    }
+  ],
+  "version" : 1
+}
