@@ -1,15 +1,42 @@
 #import <WMF/NSUserActivity+WMFExtensions.h>
+#import <WMF/NSURL+WMFQueryParameters.h>
 #import <WMF/WMF-Swift.h>
 
 @import CoreSpotlight;
 @import MobileCoreServices;
 
+#import <math.h>
+
 NSString *const WMFNavigateToActivityNotification = @"WMFNavigateToActivityNotification";
+
+static NSString *const WMFPlacesLatitudeUserInfoKey = @"WMFPlacesLatitude";
+static NSString *const WMFPlacesLongitudeUserInfoKey = @"WMFPlacesLongitude";
+static NSString *const WMFPlacesNameUserInfoKey = @"WMFPlacesName";
 
 // Use to suppress "User-facing text should use localized string macro" Analyzer warning
 // where appropriate.
 __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *wmf_localizationNotNeeded(NSString *s) {
     return s;
+}
+
+static BOOL wmf_parsePlacesCoordinateString(NSString *string, double minimum, double maximum, double *outValue) {
+    if (string.length == 0) {
+        return NO;
+    }
+
+    NSScanner *scanner = [NSScanner scannerWithString:string];
+    scanner.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    double value = 0;
+    if (![scanner scanDouble:&value] || !scanner.isAtEnd) {
+        return NO;
+    }
+    if (!isfinite(value) || value < minimum || value > maximum) {
+        return NO;
+    }
+    if (outValue != NULL) {
+        *outValue = value;
+    }
+    return YES;
 }
 
 @implementation NSUserActivity (WMFExtensions)
@@ -71,6 +98,27 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
     }
     NSUserActivity *activity = [self wmf_pageActivityWithName:@"Places"];
     activity.webpageURL = articleURL;
+    if (articleURL != nil) {
+        return activity;
+    }
+
+    NSString *latitudeString = [activityURL wmf_valueForQueryKey:@"lat"];
+    NSString *longitudeString = [activityURL wmf_valueForQueryKey:@"lon"];
+    double latitude = 0;
+    double longitude = 0;
+    if (!wmf_parsePlacesCoordinateString(latitudeString, -90, 90, &latitude)
+        || !wmf_parsePlacesCoordinateString(longitudeString, -180, 180, &longitude)) {
+        return activity;
+    }
+
+    NSMutableDictionary *userInfo = [activity.userInfo mutableCopy] ?: [NSMutableDictionary dictionary];
+    userInfo[WMFPlacesLatitudeUserInfoKey] = @(latitude);
+    userInfo[WMFPlacesLongitudeUserInfoKey] = @(longitude);
+    NSString *name = [activityURL wmf_valueForQueryKey:@"name"];
+    if (name.length > 0) {
+        userInfo[WMFPlacesNameUserInfoKey] = name;
+    }
+    activity.userInfo = userInfo;
     return activity;
 }
 
@@ -285,6 +333,21 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
     } else {
         return self.webpageURL;
     }
+}
+
+- (nullable NSNumber *)wmf_placesLatitude {
+    id value = self.userInfo[WMFPlacesLatitudeUserInfoKey];
+    return [value isKindOfClass:[NSNumber class]] ? value : nil;
+}
+
+- (nullable NSNumber *)wmf_placesLongitude {
+    id value = self.userInfo[WMFPlacesLongitudeUserInfoKey];
+    return [value isKindOfClass:[NSNumber class]] ? value : nil;
+}
+
+- (nullable NSString *)wmf_placesName {
+    id value = self.userInfo[WMFPlacesNameUserInfoKey];
+    return [value isKindOfClass:[NSString class]] ? value : nil;
 }
 
 - (NSURL *)wmf_contentURL {

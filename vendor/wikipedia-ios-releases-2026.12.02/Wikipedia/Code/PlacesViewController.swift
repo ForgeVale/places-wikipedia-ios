@@ -2037,6 +2037,15 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         recenterOnUserLocation(self)
     }
 
+    @objc public func showSpecifiedLocation(latitude: Double, longitude: Double) {
+        guard view != nil else { // force view instantiation
+            return
+        }
+        updateViewModeToMap()
+        panMapToNextLocationUpdate = false
+        zoomAndPanMapView(toLocation: CLLocation(latitude: latitude, longitude: longitude))
+    }
+
     @objc public func showArticleURL(_ articleURL: URL) {
         guard let article = dataStore.fetchArticle(with: articleURL), let title = articleURL.wmf_title,
               view != nil else { // force view instantiation
