@@ -72,7 +72,6 @@
     NSUserActivity *activity = [self activityForPlacesURLString:@"wikipedia://places"];
     XCTAssertNil(activity.wmf_placesLatitude);
     XCTAssertNil(activity.wmf_placesLongitude);
-    XCTAssertNil(activity.wmf_placesName);
     XCTAssertNil(activity.wmf_linkURL);
     XCTAssertFalse(activity.shouldSkipOnboarding);
 }
@@ -82,17 +81,16 @@
         [self activityForPlacesURLString:@"wikipedia://places?lat=52.3547498&lon=4.8339215&name=Amsterdam"];
     XCTAssertEqualWithAccuracy(activity.wmf_placesLatitude.doubleValue, 52.3547498, 1e-7);
     XCTAssertEqualWithAccuracy(activity.wmf_placesLongitude.doubleValue, 4.8339215, 1e-7);
-    XCTAssertEqualObjects(activity.wmf_placesName, @"Amsterdam");
     XCTAssertNil(activity.wmf_linkURL);
     XCTAssertTrue(activity.shouldSkipOnboarding);
 }
 
-- (void)testPlacesURLOmitsNameWhenNotPresent {
+- (void)testPlacesURLWithoutNameQueryItem {
     NSUserActivity *activity =
         [self activityForPlacesURLString:@"wikipedia://places?lat=40.4380638&lon=-3.7495758"];
     XCTAssertEqualWithAccuracy(activity.wmf_placesLatitude.doubleValue, 40.4380638, 1e-7);
     XCTAssertEqualWithAccuracy(activity.wmf_placesLongitude.doubleValue, -3.7495758, 1e-7);
-    XCTAssertNil(activity.wmf_placesName);
+    XCTAssertTrue(activity.shouldSkipOnboarding);
 }
 
 - (void)testPlacesURLFormatsSmallDecimalsAndZero {
@@ -106,11 +104,21 @@
     XCTAssertEqualWithAccuracy(zero.wmf_placesLongitude.doubleValue, 0, 1e-10);
 }
 
-- (void)testPlacesURLPercentEncodesSpecialCharactersInName {
+- (void)testPlacesURLAcceptsExactCoordinateBoundaries {
+    NSUserActivity *maxBounds = [self activityForPlacesURLString:@"wikipedia://places?lat=90&lon=180"];
+    XCTAssertEqualWithAccuracy(maxBounds.wmf_placesLatitude.doubleValue, 90, 1e-10);
+    XCTAssertEqualWithAccuracy(maxBounds.wmf_placesLongitude.doubleValue, 180, 1e-10);
+
+    NSUserActivity *minBounds = [self activityForPlacesURLString:@"wikipedia://places?lat=-90&lon=-180"];
+    XCTAssertEqualWithAccuracy(minBounds.wmf_placesLatitude.doubleValue, -90, 1e-10);
+    XCTAssertEqualWithAccuracy(minBounds.wmf_placesLongitude.doubleValue, -180, 1e-10);
+}
+
+- (void)testPlacesURLIgnoresEncodedSpecialCharactersInName {
     NSUserActivity *activity =
-        [self activityForPlacesURLString:@"wikipedia://places?lat=47.3779&lon=8.5402&name=A%20%26%20B"];
-    XCTAssertEqualObjects(activity.wmf_placesName, @"A & B");
+        [self activityForPlacesURLString:@"wikipedia://places?lat=47.3779&lon=8.5402&name=S%C3%A3o%20Paulo%20%26%20Co"];
     XCTAssertEqualWithAccuracy(activity.wmf_placesLatitude.doubleValue, 47.3779, 1e-7);
+    XCTAssertEqualWithAccuracy(activity.wmf_placesLongitude.doubleValue, 8.5402, 1e-7);
 }
 
 - (void)testPlacesURLWithWMFArticleURL {
@@ -130,7 +138,6 @@
     XCTAssertEqualObjects(activity.wmf_linkURL.host, @"en.wikipedia.org");
     XCTAssertNil(activity.wmf_placesLatitude);
     XCTAssertNil(activity.wmf_placesLongitude);
-    XCTAssertNil(activity.wmf_placesName);
 }
 
 - (void)testPlacesURLRejectsInvalidLatitude {
@@ -147,6 +154,32 @@
 
 - (void)testPlacesURLRejectsNonNumericCoordinates {
     NSUserActivity *activity = [self activityForPlacesURLString:@"wikipedia://places?lat=foo&lon=4"];
+    XCTAssertNil(activity.wmf_placesLatitude);
+    XCTAssertNil(activity.wmf_placesLongitude);
+}
+
+- (void)testPlacesURLRejectsNonFiniteCoordinates {
+    NSUserActivity *nanActivity = [self activityForPlacesURLString:@"wikipedia://places?lat=nan&lon=0"];
+    XCTAssertNil(nanActivity.wmf_placesLatitude);
+    XCTAssertNil(nanActivity.wmf_placesLongitude);
+
+    NSUserActivity *infActivity = [self activityForPlacesURLString:@"wikipedia://places?lat=0&lon=inf"];
+    XCTAssertNil(infActivity.wmf_placesLatitude);
+    XCTAssertNil(infActivity.wmf_placesLongitude);
+}
+
+- (void)testPlacesURLRejectsMissingCoordinate {
+    NSUserActivity *missingLon = [self activityForPlacesURLString:@"wikipedia://places?lat=52.3547498"];
+    XCTAssertNil(missingLon.wmf_placesLatitude);
+    XCTAssertNil(missingLon.wmf_placesLongitude);
+
+    NSUserActivity *missingLat = [self activityForPlacesURLString:@"wikipedia://places?lon=4.8339215"];
+    XCTAssertNil(missingLat.wmf_placesLatitude);
+    XCTAssertNil(missingLat.wmf_placesLongitude);
+}
+
+- (void)testPlacesURLRejectsWhitespaceInCoordinates {
+    NSUserActivity *activity = [self activityForPlacesURLString:@"wikipedia://places?lat=%2052.35&lon=4.83"];
     XCTAssertNil(activity.wmf_placesLatitude);
     XCTAssertNil(activity.wmf_placesLongitude);
 }

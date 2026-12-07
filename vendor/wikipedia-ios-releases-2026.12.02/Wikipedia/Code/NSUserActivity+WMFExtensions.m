@@ -1,5 +1,4 @@
 #import <WMF/NSUserActivity+WMFExtensions.h>
-#import <WMF/NSURL+WMFQueryParameters.h>
 #import <WMF/WMF-Swift.h>
 
 @import CoreSpotlight;
@@ -11,7 +10,6 @@ NSString *const WMFNavigateToActivityNotification = @"WMFNavigateToActivityNotif
 
 static NSString *const WMFPlacesLatitudeUserInfoKey = @"WMFPlacesLatitude";
 static NSString *const WMFPlacesLongitudeUserInfoKey = @"WMFPlacesLongitude";
-static NSString *const WMFPlacesNameUserInfoKey = @"WMFPlacesName";
 
 // Use to suppress "User-facing text should use localized string macro" Analyzer warning
 // where appropriate.
@@ -25,6 +23,7 @@ static BOOL wmf_parsePlacesCoordinateString(NSString *string, double minimum, do
     }
 
     NSScanner *scanner = [NSScanner scannerWithString:string];
+    scanner.charactersToBeSkipped = nil;
     scanner.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
     double value = 0;
     if (![scanner scanDouble:&value] || !scanner.isAtEnd) {
@@ -89,11 +88,17 @@ static BOOL wmf_parsePlacesCoordinateString(NSString *string, double minimum, do
 + (instancetype)wmf_placesActivityWithURL:(NSURL *)activityURL {
     NSURLComponents *components = [NSURLComponents componentsWithURL:activityURL resolvingAgainstBaseURL:NO];
     NSURL *articleURL = nil;
+    NSString *latitudeString = nil;
+    NSString *longitudeString = nil;
     for (NSURLQueryItem *item in components.queryItems) {
-        if ([item.name isEqualToString:@"WMFArticleURL"]) {
+        if ([item.name isEqualToString:@"WMFArticleURL"] && articleURL == nil) {
             NSString *articleURLString = item.value;
             articleURL = [NSURL URLWithString:articleURLString];
             break;
+        } else if ([item.name isEqualToString:@"lat"] && latitudeString == nil) {
+            latitudeString = item.value;
+        } else if ([item.name isEqualToString:@"lon"] && longitudeString == nil) {
+            longitudeString = item.value;
         }
     }
     NSUserActivity *activity = [self wmf_pageActivityWithName:@"Places"];
@@ -102,8 +107,6 @@ static BOOL wmf_parsePlacesCoordinateString(NSString *string, double minimum, do
         return activity;
     }
 
-    NSString *latitudeString = [activityURL wmf_valueForQueryKey:@"lat"];
-    NSString *longitudeString = [activityURL wmf_valueForQueryKey:@"lon"];
     double latitude = 0;
     double longitude = 0;
     if (!wmf_parsePlacesCoordinateString(latitudeString, -90, 90, &latitude)
@@ -114,10 +117,6 @@ static BOOL wmf_parsePlacesCoordinateString(NSString *string, double minimum, do
     NSMutableDictionary *userInfo = [activity.userInfo mutableCopy] ?: [NSMutableDictionary dictionary];
     userInfo[WMFPlacesLatitudeUserInfoKey] = @(latitude);
     userInfo[WMFPlacesLongitudeUserInfoKey] = @(longitude);
-    NSString *name = [activityURL wmf_valueForQueryKey:@"name"];
-    if (name.length > 0) {
-        userInfo[WMFPlacesNameUserInfoKey] = name;
-    }
     activity.userInfo = userInfo;
     return activity;
 }
@@ -343,11 +342,6 @@ static BOOL wmf_parsePlacesCoordinateString(NSString *string, double minimum, do
 - (nullable NSNumber *)wmf_placesLongitude {
     id value = self.userInfo[WMFPlacesLongitudeUserInfoKey];
     return [value isKindOfClass:[NSNumber class]] ? value : nil;
-}
-
-- (nullable NSString *)wmf_placesName {
-    id value = self.userInfo[WMFPlacesNameUserInfoKey];
-    return [value isKindOfClass:[NSString class]] ? value : nil;
 }
 
 - (NSURL *)wmf_contentURL {

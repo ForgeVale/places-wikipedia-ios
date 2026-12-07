@@ -47,7 +47,6 @@ extern NSString *const WMFNavigateToActivityNotification;
 
 - (nullable NSNumber *)wmf_placesLatitude;
 - (nullable NSNumber *)wmf_placesLongitude;
-- (nullable NSString *)wmf_placesName;
 
 - (NSURL *)wmf_contentURL;
 
