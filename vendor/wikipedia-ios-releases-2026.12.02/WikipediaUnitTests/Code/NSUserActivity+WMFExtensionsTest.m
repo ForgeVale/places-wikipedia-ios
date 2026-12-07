@@ -74,6 +74,7 @@
     XCTAssertNil(activity.wmf_placesLongitude);
     XCTAssertNil(activity.wmf_placesName);
     XCTAssertNil(activity.wmf_linkURL);
+    XCTAssertFalse(activity.shouldSkipOnboarding);
 }
 
 - (void)testPlacesURLWithCoordinatesFromPlacesApp {
@@ -83,6 +84,7 @@
     XCTAssertEqualWithAccuracy(activity.wmf_placesLongitude.doubleValue, 4.8339215, 1e-7);
     XCTAssertEqualObjects(activity.wmf_placesName, @"Amsterdam");
     XCTAssertNil(activity.wmf_linkURL);
+    XCTAssertTrue(activity.shouldSkipOnboarding);
 }
 
 - (void)testPlacesURLOmitsNameWhenNotPresent {

@@ -2043,6 +2043,7 @@ class PlacesViewController: ArticleLocationCollectionViewController, UISearchBar
         }
         updateViewModeToMap()
         panMapToNextLocationUpdate = false
+        currentSearch = nil
         zoomAndPanMapView(toLocation: CLLocation(latitude: latitude, longitude: longitude))
     }
 

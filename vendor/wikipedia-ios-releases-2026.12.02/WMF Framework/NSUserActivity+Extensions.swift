@@ -2,6 +2,12 @@ import Foundation
 
 public extension NSUserActivity {
     @objc var shouldSkipOnboarding: Bool {
+        if wmf_type() == .places,
+           wmf_placesLatitude() != nil,
+           wmf_placesLongitude() != nil {
+            return true
+        }
+
         guard let path = webpageURL?.wikiResourcePath,
               let languageCode = webpageURL?.wmf_languageCode else {
             return false
