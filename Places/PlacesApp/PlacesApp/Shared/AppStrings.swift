@@ -50,4 +50,41 @@ nonisolated enum AppStrings {
             String(localized: "Copied coordinates for \(title)")
         }
     }
+
+    enum CustomLocation {
+        static let entryMode = String(localized: "Entry mode")
+        static let searchMode = String(localized: "Search")
+        static let coordinatesMode = String(localized: "Coordinates")
+
+        static let searchPlaceholder = String(localized: "Search place or address")
+        static let clearSearch = String(localized: "Clear search")
+        static let clearShort = String(localized: "Clear")
+        static let searchIdleTitle = String(localized: "Search Locations")
+        static let searchIdleDescription = String(
+            localized: "Enter a city, landmark, or street address to open it in Wikipedia."
+        )
+        static let searching = String(localized: "Searching…")
+
+        static let locationNameHeader = String(localized: "Location Name")
+        static let namePlaceholder = String(localized: "Name (optional)")
+        static let coordinatesHeader = String(localized: "Coordinates")
+        static let latitudePlaceholder = String(localized: "Latitude (e.g. 52.3547)")
+        static let longitudePlaceholder = String(localized: "Longitude (e.g. 4.8339)")
+        static let coordinatesFooter = String(
+            localized: "Enter decimal degrees: latitude between -90 and 90, longitude between -180 and 180."
+        )
+
+        static let mapPreviewPlaceholder = String(
+            localized: "Enter valid latitude and longitude to preview on map"
+        )
+        static let previousField = String(localized: "Previous field")
+        static let nextField = String(localized: "Next field")
+        static let toggleSign = String(localized: "Toggle positive or negative sign")
+        static let toggleSignShort = String(localized: "Toggle sign")
+        static let done = String(localized: "Done")
+
+        static func mapPreviewAccessibility(spokenCoordinates: String) -> String {
+            String(localized: "Map preview centered at \(spokenCoordinates)")
+        }
+    }
 }
