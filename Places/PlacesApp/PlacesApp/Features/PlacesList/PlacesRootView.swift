@@ -48,6 +48,7 @@ struct PlacesRootView: View {
 
     private enum Metrics {
         static let activeSegmentMatchID = "places.displayMode.activeSegment"
+        static let refreshBannerDuration: Duration = .milliseconds(1600)
     }
 
     let container: AppContainer
@@ -59,6 +60,10 @@ struct PlacesRootView: View {
     @State private var compactDisplayMode: CompactDisplayMode = .list
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var activeSheet: AppSheet?
+    @State private var showsRefreshBanner = false
+    @State private var refreshSuccessCount = 0
+    @State private var refreshErrorCount = 0
+    @State private var refreshBannerTask: Task<Void, Never>?
     @Namespace private var displayModeNamespace
 
     private var viewModel: PlacesListViewModel {
@@ -114,11 +119,16 @@ struct PlacesRootView: View {
                 CustomLocationSheet(container: container)
             }
         }
+        .sensoryFeedback(.success, trigger: refreshSuccessCount)
+        .sensoryFeedback(.error, trigger: refreshErrorCount)
         .presentationAlert(viewModel.alert) {
             viewModel.dismissAlert()
         }
         .accessibilityAnnouncement(viewModel.pendingAnnouncement) {
             viewModel.consumeAnnouncement()
+        }
+        .onDisappear {
+            resetRefreshBanner()
         }
     }
 
@@ -126,10 +136,24 @@ struct PlacesRootView: View {
         NavigationStack {
             compactContent
                 .safeAreaInset(edge: .bottom) {
-                    if isLoaded {
-                        compactDisplayModeSwitcher
-                    }
+                    compactBottomBar
                 }
+        }
+    }
+
+    @ViewBuilder
+    private var compactBottomBar: some View {
+        if showsRefreshBanner || isLoaded {
+            VStack(spacing: PlacesTheme.Spacing.xSmall) {
+                if showsRefreshBanner {
+                    refreshConfirmationBanner
+                }
+
+                if isLoaded {
+                    compactDisplayModeSwitcher
+                }
+            }
+            .padding(.bottom, isLoaded ? 0 : PlacesTheme.Spacing.xSmall)
         }
     }
 
@@ -151,12 +175,10 @@ struct PlacesRootView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 PlacesPrimaryToolbarContent(
+                    isRefreshing: viewModel.isRefreshing,
+                    didRefresh: showsRefreshBanner,
                     isRefreshingDisabled: isLoadingOrRefreshing,
-                    onRefresh: {
-                        Task {
-                            await viewModel.refresh()
-                        }
-                    },
+                    onRefresh: performRefresh,
                     onAddCustomLocation: { activeSheet = .customLocation }
                 )
             }
@@ -171,6 +193,8 @@ struct PlacesRootView: View {
                         }
                     }
                 ),
+                showsRefreshConfirmation: showsRefreshBanner,
+                onRefresh: performRefresh,
                 onOpenCustomLocation: { activeSheet = .customLocation }
             )
         }
@@ -274,8 +298,16 @@ struct PlacesRootView: View {
             PlacesListScreen(
                 viewModel: viewModel,
                 selectionMode: .selectAndQuickOpen(selectedPlaceID: $selectedPlaceID),
+                showsRefreshConfirmation: showsRefreshBanner,
+                onRefresh: performRefresh,
                 onOpenCustomLocation: { activeSheet = .customLocation }
             )
+            .safeAreaInset(edge: .bottom) {
+                if showsRefreshBanner {
+                    refreshConfirmationBanner
+                        .padding(.bottom, PlacesTheme.Spacing.xSmall)
+                }
+            }
             .navigationSplitViewColumnWidth(
                 min: PlacesTheme.SplitColumn.minimumWidth,
                 ideal: PlacesTheme.SplitColumn.idealWidth,
@@ -302,6 +334,59 @@ struct PlacesRootView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+    }
+
+    private var refreshConfirmationBanner: some View {
+        HStack(spacing: PlacesTheme.Spacing.xSmall) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+
+            Text(AppStrings.PlacesList.placesUpdated)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, PlacesTheme.Spacing.medium)
+        .padding(.vertical, PlacesTheme.Spacing.xSmall)
+        .adaptiveFloatingSurface(in: Capsule())
+        .padding(.horizontal, PlacesTheme.Spacing.medium)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+    }
+
+    private func performRefresh() async {
+        resetRefreshBanner()
+
+        let result = await viewModel.refresh()
+        switch result {
+        case .succeeded:
+            refreshSuccessCount &+= 1
+            withAnimation(AccessibleMotion.spring(reduceMotion: reduceMotion)) {
+                showsRefreshBanner = true
+            }
+            refreshBannerTask = Task {
+                try? await Task.sleep(for: Metrics.refreshBannerDuration)
+                guard !Task.isCancelled else {
+                    return
+                }
+                withAnimation(AccessibleMotion.crossFade(reduceMotion: reduceMotion)) {
+                    showsRefreshBanner = false
+                }
+            }
+        case .failed:
+            refreshErrorCount &+= 1
+        case .ignored:
+            break
+        }
+    }
+
+    private func resetRefreshBanner() {
+        refreshBannerTask?.cancel()
+        refreshBannerTask = nil
+        showsRefreshBanner = false
     }
 
     private func reconcileSelection(for items: [PlaceViewData]) {

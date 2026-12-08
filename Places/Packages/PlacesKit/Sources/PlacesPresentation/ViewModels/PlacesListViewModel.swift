@@ -1,6 +1,13 @@
 import Observation
 import PlacesDomain
 
+/// Outcome of an explicit refresh request on ``PlacesListViewModel``.
+public enum PlacesRefreshResult: Equatable, Sendable {
+    case succeeded
+    case failed
+    case ignored
+}
+
 /// Presentation state and actions for loading, refreshing, and opening fetched places.
 @MainActor
 @Observable
@@ -75,9 +82,10 @@ public final class PlacesListViewModel {
     }
 
     /// Refreshes places while preserving existing `.loaded` items on screen and surfacing errors via an alert.
-    public func refresh() async {
+    @discardableResult
+    public func refresh() async -> PlacesRefreshResult {
         guard !isRefreshing, state != .loading else {
-            return
+            return .ignored
         }
 
         let hadLoadedContent: Bool =
@@ -99,14 +107,15 @@ public final class PlacesListViewModel {
         do {
             let places = try await fetchPlacesUseCase.execute()
             guard !Task.isCancelled, generation == loadGeneration else {
-                return
+                return .ignored
             }
             applyLoadedPlaces(places)
+            return .succeeded
         } catch .cancelled {
-            return
+            return .ignored
         } catch {
             guard !Task.isCancelled, generation == loadGeneration else {
-                return
+                return .ignored
             }
             if hadLoadedContent {
                 alert = errorMapper.alert(for: error)
@@ -115,6 +124,7 @@ public final class PlacesListViewModel {
                 state = .failed(errorViewData)
                 announce(errorViewData.accessibilityDescription)
             }
+            return .failed
         }
     }
 

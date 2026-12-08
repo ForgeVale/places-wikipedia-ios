@@ -26,7 +26,11 @@ public struct RemotePlacesRepository: PlacesRepository {
             throw .invalidResponse
         }
 
-        let request = URLRequest(url: url, timeoutInterval: timeoutInterval)
+        let request = URLRequest(
+            url: url,
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: timeoutInterval
+        )
         let (data, response) = try await executeRequest(request)
 
         guard let httpResponse = response as? HTTPURLResponse else {

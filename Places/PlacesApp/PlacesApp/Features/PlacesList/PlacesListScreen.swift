@@ -23,6 +23,8 @@ struct PlacesListScreen: View {
 
     let viewModel: PlacesListViewModel
     let selectionMode: PlacesListSelectionMode
+    let showsRefreshConfirmation: Bool
+    let onRefresh: () async -> Void
     let onOpenCustomLocation: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var skeletonIconSize = PlacesTheme.IconWell.baseSize
@@ -36,12 +38,10 @@ struct PlacesListScreen: View {
             .navigationTitle(AppStrings.PlacesList.title)
             .toolbar {
                 PlacesPrimaryToolbarContent(
+                    isRefreshing: viewModel.isRefreshing,
+                    didRefresh: showsRefreshConfirmation,
                     isRefreshingDisabled: isLoadingOrRefreshing,
-                    onRefresh: {
-                        Task {
-                            await viewModel.refresh()
-                        }
-                    },
+                    onRefresh: onRefresh,
                     onAddCustomLocation: onOpenCustomLocation
                 )
             }
@@ -115,7 +115,7 @@ struct PlacesListScreen: View {
         .scrollContentBackground(.hidden)
         .background(Color.surfaceCanvas)
         .refreshable {
-            await viewModel.refresh()
+            await onRefresh()
         }
         .accessibilityIdentifier(AccessibilityID.placesList)
     }
@@ -195,14 +195,27 @@ struct PlacesListScreen: View {
 
 /// Shared primary toolbar actions (Refresh `⌘R` and Custom Location `⌘N`) reused across List and Map modes.
 struct PlacesPrimaryToolbarContent: ToolbarContent {
+    let isRefreshing: Bool
+    let didRefresh: Bool
     let isRefreshingDisabled: Bool
-    let onRefresh: () -> Void
+    let onRefresh: () async -> Void
     let onAddCustomLocation: () -> Void
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button(action: onRefresh) {
-                Label(AppStrings.Common.refresh, systemImage: "arrow.clockwise")
+            Button {
+                Task {
+                    await onRefresh()
+                }
+            } label: {
+                if isRefreshing {
+                    ProgressView()
+                        .accessibilityHidden(true)
+                } else if didRefresh {
+                    Label(AppStrings.Accessibility.placesRefreshed, systemImage: "checkmark")
+                } else {
+                    Label(AppStrings.Common.refresh, systemImage: "arrow.clockwise")
+                }
             }
             .disabled(isRefreshingDisabled)
             .keyboardShortcut("r", modifiers: .command)

@@ -242,9 +242,10 @@ struct PlacesListViewModelTests {
         await viewModel.loadPlaces()
         viewModel.consumeAnnouncement()
 
-        await viewModel.refresh()
+        let result = await viewModel.refresh()
 
         let expectedItems = places.map { PlaceViewData(place: $0, formatter: formatter) }
+        #expect(result == .failed)
         #expect(viewModel.state == .loaded(expectedItems))
         #expect(viewModel.isRefreshing == false)
         #expect(viewModel.alert == mapper.alert(for: .networkUnavailable))
@@ -273,12 +274,14 @@ struct PlacesListViewModelTests {
         #expect(viewModel.isRefreshing == true)
         #expect(viewModel.state == .loaded(initialPlaces.map { PlaceViewData(place: $0, formatter: formatter) }))
 
-        await viewModel.refresh()
+        let duplicateRefresh = await viewModel.refresh()
+        #expect(duplicateRefresh == .ignored)
         await viewModel.loadPlaces()
 
         await fetchUseCase.resumeSuspendedCall()
-        await refreshTask.value
+        let firstRefresh = await refreshTask.value
 
+        #expect(firstRefresh == .succeeded)
         #expect(await fetchUseCase.callCount == 2)
         #expect(viewModel.isRefreshing == false)
         #expect(viewModel.state == .loaded(updatedPlaces.map { PlaceViewData(place: $0, formatter: formatter) }))
@@ -296,14 +299,14 @@ struct PlacesListViewModelTests {
         await viewModel.loadPlaces()
         #expect(viewModel.state == .failed(mapper.errorViewData(for: PlacesLoadError.networkUnavailable)))
 
-        await viewModel.refresh()
+        #expect(await viewModel.refresh() == .failed)
         #expect(viewModel.state == .failed(mapper.errorViewData(for: .decodingFailed)))
         #expect(viewModel.alert == nil)
 
-        await viewModel.refresh()
+        #expect(await viewModel.refresh() == .ignored)
         #expect(viewModel.state == .failed(mapper.errorViewData(for: .decodingFailed)))
 
-        await viewModel.refresh()
+        #expect(await viewModel.refresh() == .succeeded)
         #expect(viewModel.state == .loaded(places.map { PlaceViewData(place: $0, formatter: formatter) }))
     }
 
@@ -396,7 +399,7 @@ struct PlacesListViewModelTests {
         await refreshMock.waitUntilStarted()
         refreshSuccessTask.cancel()
         await refreshMock.resumeSuspendedCall()
-        await refreshSuccessTask.value
+        #expect(await refreshSuccessTask.value == .ignored)
         #expect(refreshVM.isRefreshing == false)
         #expect(refreshVM.state == .loaded(expectedItems))
 
@@ -405,7 +408,7 @@ struct PlacesListViewModelTests {
         await refreshMock.waitUntilStarted()
         refreshErrorTask.cancel()
         await refreshMock.resumeSuspendedCall()
-        await refreshErrorTask.value
+        #expect(await refreshErrorTask.value == .ignored)
         #expect(refreshVM.isRefreshing == false)
         #expect(refreshVM.state == .loaded(expectedItems))
         #expect(refreshVM.alert == nil)

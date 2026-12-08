@@ -111,6 +111,7 @@ struct SelectedPlaceCard: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(item.spokenCoordinates)
             }
         }
     }

@@ -19,6 +19,7 @@ nonisolated enum AppStrings {
         static let emptyDescription = String(localized: "No locations were returned.")
         static let displayModeList = String(localized: "List")
         static let displayModeMap = String(localized: "Map")
+        static let placesUpdated = String(localized: "Places updated")
     }
 
     enum Map {
@@ -30,6 +31,7 @@ nonisolated enum AppStrings {
 
     enum Accessibility {
         static let refreshPlaces = String(localized: "Refresh places")
+        static let placesRefreshed = String(localized: "Places refreshed")
         static let addShort = String(localized: "Add")
         static let copyShort = String(localized: "Copy")
         static let dismissShort = String(localized: "Dismiss")

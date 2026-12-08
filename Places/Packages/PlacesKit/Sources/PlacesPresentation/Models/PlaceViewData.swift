@@ -11,6 +11,7 @@ public struct PlaceViewData: Identifiable, Equatable, Sendable {
     public let isUnnamed: Bool
     public let subtitle: String?
     public let formattedCoordinates: String
+    public let spokenCoordinates: String
     public let accessibilityLabel: String
     public let accessibilityHint: String
 
@@ -27,6 +28,7 @@ public struct PlaceViewData: Identifiable, Equatable, Sendable {
         self.isUnnamed = place.name == nil
         self.subtitle = place.subtitle
         self.formattedCoordinates = formatter.displayString(for: place.coordinate)
+        self.spokenCoordinates = spokenCoordinates
         self.accessibilityLabel =
             if let subtitle = place.subtitle {
                 "\(resolvedTitle), \(subtitle). \(spokenCoordinates)"

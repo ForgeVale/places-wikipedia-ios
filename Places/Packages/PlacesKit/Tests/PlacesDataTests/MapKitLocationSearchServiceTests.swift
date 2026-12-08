@@ -189,6 +189,31 @@ struct MapKitLocationSearchServiceTests {
         }
     }
 
+    @Test("Maps MKError wrapping underlying URLError to networkUnavailable or cancelled")
+    func mapsMKErrorWithUnderlyingURLError() async {
+        let offlineMKError = MKError(
+            .unknown,
+            userInfo: [NSUnderlyingErrorKey: URLError(.notConnectedToInternet)]
+        )
+        let offlineService = MapKitLocationSearchService(
+            executor: SpyLocationSearchExecutor(result: .failure(offlineMKError))
+        )
+        await #expect(throws: LocationSearchError.networkUnavailable) {
+            _ = try await offlineService.search(query: "Amsterdam")
+        }
+
+        let cancelledMKError = MKError(
+            .unknown,
+            userInfo: [NSUnderlyingErrorKey: URLError(.cancelled)]
+        )
+        let cancelledService = MapKitLocationSearchService(
+            executor: SpyLocationSearchExecutor(result: .failure(cancelledMKError))
+        )
+        await #expect(throws: LocationSearchError.cancelled) {
+            _ = try await cancelledService.search(query: "Amsterdam")
+        }
+    }
+
     @Test("Maps other MapKit and arbitrary errors to searchFailed")
     func mapsOtherErrorsToSearchFailed() async {
         let errors: [any Error] = [

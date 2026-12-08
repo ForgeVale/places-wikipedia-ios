@@ -182,7 +182,7 @@ struct RemotePlacesRepositoryTests {
         #expect(places[2].id == "\(places[0].id)#3")
     }
 
-    @Test("Forwards configured endpoint URL and timeout interval in HTTP request")
+    @Test("Forwards configured endpoint URL, cache policy, and timeout interval in HTTP request")
     func forwardsEndpointURLAndTimeout() async throws {
         let sampleURL = try makeSampleURL()
         let json = #"{"locations": []}"#
@@ -194,6 +194,7 @@ struct RemotePlacesRepositoryTests {
         let requests = await client.receivedRequests
         #expect(requests.count == 1)
         #expect(requests.first?.url == sampleURL)
+        #expect(requests.first?.cachePolicy == .reloadIgnoringLocalCacheData)
         #expect(requests.first?.timeoutInterval == 27)
     }
 

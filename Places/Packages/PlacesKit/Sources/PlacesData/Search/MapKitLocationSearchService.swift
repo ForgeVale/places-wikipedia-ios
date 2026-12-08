@@ -38,6 +38,9 @@ public struct MapKitLocationSearchService: LocationSearching {
             case .serverFailure, .loadingThrottled:
                 throw .networkUnavailable
             default:
+                if let underlyingURLError = (mkError as NSError).userInfo[NSUnderlyingErrorKey] as? URLError {
+                    throw underlyingURLError.code == .cancelled ? .cancelled : .networkUnavailable
+                }
                 throw .searchFailed
             }
         } catch {

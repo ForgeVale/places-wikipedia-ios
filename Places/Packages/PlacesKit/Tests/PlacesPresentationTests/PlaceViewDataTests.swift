@@ -24,6 +24,10 @@ struct PlaceViewDataTests {
         #expect(viewData.subtitle == nil)
         #expect(viewData.formattedCoordinates == "52.3547° N, 4.8339° E")
         #expect(
+            viewData.spokenCoordinates
+                == "Latitude 52.3547 degrees North, longitude 4.8339 degrees East"
+        )
+        #expect(
             viewData.accessibilityLabel
                 == "Amsterdam. Latitude 52.3547 degrees North, longitude 4.8339 degrees East"
         )
