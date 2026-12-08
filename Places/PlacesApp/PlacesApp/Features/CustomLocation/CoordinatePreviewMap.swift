@@ -31,12 +31,18 @@ struct CoordinatePreviewMap: View {
     @State private var cameraPosition: MapCameraPosition
 
     private let parser = CoordinateParser()
-    private let formatter = CoordinateFormatter()
+    private let formatter: CoordinateFormatter
 
-    init(latitudeInput: String, longitudeInput: String, customName: String) {
+    init(
+        latitudeInput: String,
+        longitudeInput: String,
+        customName: String,
+        formatter: CoordinateFormatter = CoordinateFormatter()
+    ) {
         self.latitudeInput = latitudeInput
         self.longitudeInput = longitudeInput
         self.customName = customName
+        self.formatter = formatter
 
         let initialRegion: MKCoordinateRegion
         if case .success(let coordinate) = CoordinateParser().parse(

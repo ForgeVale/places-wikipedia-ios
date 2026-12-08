@@ -15,6 +15,7 @@ struct CustomCoordinatesFormView: View {
     }
 
     @Bindable var viewModel: CustomCoordinatesViewModel
+    let coordinateFormatter: CoordinateFormatter
     let onOpenSucceeded: () -> Void
 
     @FocusState private var focusedField: FocusField?
@@ -41,7 +42,8 @@ struct CustomCoordinatesFormView: View {
                 CoordinatePreviewMap(
                     latitudeInput: viewModel.latitudeInput,
                     longitudeInput: viewModel.longitudeInput,
-                    customName: viewModel.customName
+                    customName: viewModel.customName,
+                    formatter: coordinateFormatter
                 )
             }
             .listRowInsets(EdgeInsets())

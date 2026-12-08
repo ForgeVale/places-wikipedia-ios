@@ -1,12 +1,11 @@
-import Observation
 import PlacesData
 import PlacesDomain
 import PlacesPresentation
 
 /// Composition Root wiring ``PlacesData`` adapters, ``PlacesDomain`` use cases, and ``PlacesPresentation`` ViewModels.
 @MainActor
-@Observable
 final class AppContainer {
+    let coordinateFormatter: CoordinateFormatter
     let placesListViewModel: PlacesListViewModel
     let locationSearchViewModel: LocationSearchViewModel
     let customCoordinatesViewModel: CustomCoordinatesViewModel
@@ -22,6 +21,8 @@ final class AppContainer {
         errorMapper: ErrorMessageMapper = ErrorMessageMapper(),
         searchDebounceDuration: Duration = .milliseconds(300)
     ) {
+        self.coordinateFormatter = coordinateFormatter
+
         let fetchPlacesUseCase = FetchPlacesUseCase(repository: placesRepository)
         let searchLocationsUseCase = SearchLocationsUseCase(searchService: locationSearchService)
         let createCustomPlaceUseCase = CreateCustomPlaceUseCase()

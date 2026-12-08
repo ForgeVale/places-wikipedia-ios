@@ -75,6 +75,7 @@ struct CustomLocationSheet: View {
         case .coordinates:
             CustomCoordinatesFormView(
                 viewModel: container.customCoordinatesViewModel,
+                coordinateFormatter: container.coordinateFormatter,
                 onOpenSucceeded: { dismiss() }
             )
         }

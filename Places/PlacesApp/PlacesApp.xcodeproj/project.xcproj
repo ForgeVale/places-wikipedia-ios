@@ -11,7 +11,7 @@
     ],
   },
   "files": [
-    { "path": "PlacesApp.xctestplan", "target-membership": [ "PlacesApp/resources" ] },
+    { "path": "PlacesApp.xctestplan" },
     { "path": "<PROJECT>/../Packages/PlacesKit" },
     { "kind": "folder", "path": "PlacesApp", "target-membership": [ "PlacesApp" ] },
     { "kind": "folder", "path": "PlacesAppTests", "target-membership": [ "PlacesAppTests" ] },
