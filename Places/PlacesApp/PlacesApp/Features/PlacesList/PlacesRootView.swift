@@ -85,10 +85,10 @@ struct PlacesRootView: View {
 
     var body: some View {
         Group {
-            if horizontalSizeClass == .compact {
-                compactLayout
-            } else {
+            if horizontalSizeClass == .regular {
                 regularSplitLayout
+            } else {
+                compactLayout
             }
         }
         .observeHingePosture {
@@ -282,18 +282,24 @@ struct PlacesRootView: View {
                 max: PlacesTheme.SplitColumn.maximumWidth
             )
         } detail: {
-            PlacesMapView(
-                items: loadedItems,
-                selectedPlaceID: $selectedPlaceID,
-                openingPlaceID: viewModel.openingPlaceID,
-                showsCloseButtonOnCard: false,
-                onOpen: { item in
-                    Task {
-                        await viewModel.open(item)
+            if viewModel.state == .idle || viewModel.state == .loading {
+                Color.surfaceCanvas
+                    .ignoresSafeArea()
+                    .toolbarBackground(.hidden, for: .navigationBar)
+            } else {
+                PlacesMapView(
+                    items: loadedItems,
+                    selectedPlaceID: $selectedPlaceID,
+                    openingPlaceID: viewModel.openingPlaceID,
+                    showsCloseButtonOnCard: false,
+                    onOpen: { item in
+                        Task {
+                            await viewModel.open(item)
+                        }
                     }
-                }
-            )
-            .toolbarBackground(.hidden, for: .navigationBar)
+                )
+                .toolbarBackground(.hidden, for: .navigationBar)
+            }
         }
         .navigationSplitViewStyle(.balanced)
     }

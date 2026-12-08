@@ -124,7 +124,7 @@ struct CoordinatePreviewMap: View {
             }
             .annotationTitles(.hidden)
         }
-        .mapStyle(.standard(elevation: .realistic))
+        .mapStyle(.standard)
         .frame(height: Metrics.mapHeight)
         .accessibilityIgnoresInvertColors(true)
         .overlay(alignment: .topLeading) {

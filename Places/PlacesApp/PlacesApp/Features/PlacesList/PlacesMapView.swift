@@ -45,7 +45,7 @@ struct PlacesMapView: View {
                 .annotationTitles(.hidden)
             }
         }
-        .mapStyle(.standard(elevation: .realistic))
+        .mapStyle(.standard)
         .accessibilityIgnoresInvertColors(true)
         .accessibilityIdentifier(AccessibilityID.placesMap)
         .overlay(alignment: .topTrailing) {
