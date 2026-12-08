@@ -160,6 +160,26 @@ struct AdaptiveGlassGroup<Content: View>: View {
     }
 }
 
+private struct AdaptiveGlassEffectIDModifier<ID: Hashable & Sendable>: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+
+    let id: ID
+    let namespace: Namespace.ID
+
+    private var appearance: SurfaceAppearance {
+        SurfaceAppearance(reduceTransparency: reduceTransparency, contrast: colorSchemeContrast)
+    }
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), appearance.allowsLiquidGlass {
+            content.glassEffectID(id, in: namespace)
+        } else {
+            content
+        }
+    }
+}
+
 extension View {
     func adaptiveFloatingSurface<SurfaceShape: InsettableShape>(
         in shape: SurfaceShape,
@@ -174,5 +194,9 @@ extension View {
 
     func adaptiveGlassButtonStyle() -> some View {
         modifier(AdaptiveGlassButtonStyleModifier())
+    }
+
+    func adaptiveGlassEffectID<ID: Hashable & Sendable>(_ id: ID, in namespace: Namespace.ID) -> some View {
+        modifier(AdaptiveGlassEffectIDModifier(id: id, namespace: namespace))
     }
 }

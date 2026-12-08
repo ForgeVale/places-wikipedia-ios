@@ -6,7 +6,7 @@ struct PlacesAppApp: App {
 
     var body: some Scene {
         WindowGroup {
-            PlacesListScreen(container: container)
+            PlacesRootView(container: container)
         }
     }
 }
