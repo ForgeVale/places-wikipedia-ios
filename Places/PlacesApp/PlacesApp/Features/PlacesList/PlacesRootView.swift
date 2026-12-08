@@ -91,7 +91,11 @@ struct PlacesRootView: View {
                 regularSplitLayout
             }
         }
-        .observeHingePosture()
+        .observeHingePosture {
+            if horizontalSizeClass == .regular {
+                columnVisibility = .all
+            }
+        }
         .task {
             await viewModel.loadIfNeeded()
         }
@@ -100,6 +104,7 @@ struct PlacesRootView: View {
         }
         .onChange(of: horizontalSizeClass) { _, newSizeClass in
             if newSizeClass == .regular {
+                columnVisibility = .all
                 reconcileSelection(for: loadedItems)
             }
         }
@@ -288,7 +293,7 @@ struct PlacesRootView: View {
                     }
                 }
             )
-            .toolbar(.hidden, for: .navigationBar)
+            .toolbarBackground(.hidden, for: .navigationBar)
         }
         .navigationSplitViewStyle(.balanced)
     }

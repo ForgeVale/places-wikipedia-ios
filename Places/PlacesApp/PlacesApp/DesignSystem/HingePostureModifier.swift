@@ -11,13 +11,19 @@ extension EnvironmentValues {
 }
 
 private struct HingePostureModifier: ViewModifier {
+    let onHingeStatusChange: (() -> Void)?
+
     @State private var posture: HingePosture = .flat
 
     func body(content: Content) -> some View {
         if #available(iOS 27.1, *) {
             content
-                .onHingeChange { _, newContext in
-                    posture = newContext.hinge?.status == .partiallyOpen ? .partiallyOpen : .flat
+                .onHingeChange { oldContext, newContext in
+                    let newStatus = newContext.hinge?.status
+                    posture = newStatus == .partiallyOpen ? .partiallyOpen : .flat
+                    if oldContext.hinge?.status != newStatus {
+                        onHingeStatusChange?()
+                    }
                 }
                 .environment(\.hingePosture, posture)
         } else {
@@ -27,7 +33,7 @@ private struct HingePostureModifier: ViewModifier {
 }
 
 extension View {
-    func observeHingePosture() -> some View {
-        modifier(HingePostureModifier())
+    func observeHingePosture(onHingeStatusChange: (() -> Void)? = nil) -> some View {
+        modifier(HingePostureModifier(onHingeStatusChange: onHingeStatusChange))
     }
 }

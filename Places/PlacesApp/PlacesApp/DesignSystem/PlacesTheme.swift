@@ -42,8 +42,8 @@ nonisolated enum PlacesTheme {
     }
 
     enum SplitColumn {
-        static let minimumWidth: CGFloat = 300
-        static let idealWidth: CGFloat = 360
-        static let maximumWidth: CGFloat = 420
+        static let minimumWidth: CGFloat = 280
+        static let idealWidth: CGFloat = 320
+        static let maximumWidth: CGFloat = 400
     }
 }
