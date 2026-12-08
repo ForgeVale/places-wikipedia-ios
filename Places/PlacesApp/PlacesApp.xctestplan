@@ -22,6 +22,13 @@
     },
     {
       "target" : {
+        "containerPath" : "container:PlacesApp.xcodeproj",
+        "identifier" : "EE9B669B30C5752300E1D05D",
+        "name" : "PlacesAppUITests"
+      }
+    },
+    {
+      "target" : {
         "containerPath" : "container:..\/Packages\/PlacesKit",
         "identifier" : "PlacesPresentationTests",
         "name" : "PlacesPresentationTests"

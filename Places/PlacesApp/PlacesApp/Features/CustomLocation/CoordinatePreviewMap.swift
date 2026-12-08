@@ -207,7 +207,7 @@ struct CoordinatePreviewMap: View {
         .overlay {
             previewShape.strokeBorder(Color.hairlineBorder, lineWidth: borderWidth)
         }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
     }
 
     private func updateCamera(to coordinate: Coordinate, animated: Bool) {
