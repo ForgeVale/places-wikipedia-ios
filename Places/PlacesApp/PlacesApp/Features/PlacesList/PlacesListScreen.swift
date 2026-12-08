@@ -118,16 +118,6 @@ struct PlacesListScreen: View {
             await viewModel.refresh()
         }
         .accessibilityIdentifier(AccessibilityID.placesList)
-        .accessibilityRotor(AppStrings.PlacesList.namedPlacesRotor) {
-            ForEach(items.filter { !$0.isUnnamed }) { item in
-                AccessibilityRotorEntry(item.title, id: item.id)
-            }
-        }
-        .accessibilityRotor(AppStrings.PlacesList.unnamedLocationsRotor) {
-            ForEach(items.filter { $0.isUnnamed }) { item in
-                AccessibilityRotorEntry(item.title, id: item.id)
-            }
-        }
     }
 
     private var emptyStateView: some View {

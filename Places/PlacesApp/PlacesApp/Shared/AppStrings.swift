@@ -19,8 +19,6 @@ nonisolated enum AppStrings {
         static let emptyDescription = String(localized: "No locations were returned.")
         static let displayModeList = String(localized: "List")
         static let displayModeMap = String(localized: "Map")
-        static let namedPlacesRotor = String(localized: "Named Places")
-        static let unnamedLocationsRotor = String(localized: "Unnamed Locations")
     }
 
     enum Map {
