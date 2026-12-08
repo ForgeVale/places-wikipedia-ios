@@ -36,6 +36,7 @@ struct PlacesListScreen: View {
     var body: some View {
         content
             .navigationTitle(AppStrings.PlacesList.title)
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 PlacesPrimaryToolbarContent(
                     isRefreshing: viewModel.isRefreshing,
