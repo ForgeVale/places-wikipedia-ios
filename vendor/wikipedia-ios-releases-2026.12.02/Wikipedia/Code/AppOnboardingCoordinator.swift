@@ -18,6 +18,7 @@ final class AppOnboardingCoordinator: NSObject {
 
     private var viewModel: WMFAppOnboardingViewModel?
     private(set) var hostingController: WMFAppOnboardingHostingController?
+    private var isFinishing = false
     
     private var homeFeedInstrument: InstrumentImpl?
     private var onboardingInstrument: InstrumentImpl?
@@ -334,7 +335,27 @@ final class AppOnboardingCoordinator: NSObject {
 
     // MARK: - Completion
 
+    func dismissForDeepLink() {
+        guard !isFinishing else { return }
+        isFinishing = true
+
+        // Build the app's UI while onboarding still covers the screen
+        willDismiss()
+
+        guard let presentingViewController, presentingViewController.presentedViewController != nil else {
+            completion()
+            return
+        }
+
+        presentingViewController.dismiss(animated: true) { [weak self] in
+            self?.completion()
+        }
+    }
+
     private func finish() {
+        guard !isFinishing else { return }
+        isFinishing = true
+
         if viewModel?.interestsViewModel.hasChanges == true {
             NotificationCenter.default.post(name: WMFNSNotification.forYouInterestsDidChange, object: nil)
         }

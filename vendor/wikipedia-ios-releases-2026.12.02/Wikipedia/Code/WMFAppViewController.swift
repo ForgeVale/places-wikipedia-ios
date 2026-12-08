@@ -1345,6 +1345,9 @@ final class WMFAppViewController: UITabBarController, AppTabBarDelegate {
         }
         guard uiIsLoaded && !isWaitingToResumeApp else {
             unprocessedUserActivity = activity
+            if activity.shouldSkipOnboarding {
+                appOnboardingCoordinator?.dismissForDeepLink()
+            }
             done()
             return true
         }
