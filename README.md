@@ -55,10 +55,16 @@ into Wikipedia's Places tab at that coordinate. Use `+` (`Cmd+N`) to open
 Custom Location, where you can either search for an address via MapKit or
 enter coordinates manually with a live map preview.
 
-Note on upstream Wikipedia builds: `Wikipedia.xcodeproj` ships with a Run
-Script phase that runs `swiftlint --fix` when SwiftLint is installed locally.
-Building Wikipedia may therefore reformat unrelated upstream files under
-`vendor/`; those edits can be safely discarded with `git checkout -- vendor`.
+Notes on upstream Wikipedia builds:
+
+- `Wikipedia.xcodeproj` ships with a Run Script phase that runs
+  `swiftlint --fix` when SwiftLint is installed locally, which may reformat
+  unrelated upstream files under `vendor/`; those edits can be safely
+  discarded with `git checkout -- vendor`.
+- Running `Wikipedia` tests (`Cmd+U`) installs upstream's `Test` build
+  configuration (a stub test host). If you run `WikipediaUnitTests`, re-run
+  the `Wikipedia` scheme (`Cmd+R`) afterward before testing deep links from
+  `PlacesApp`.
 
 To review only the changes made inside `wikipedia-ios`:
 
