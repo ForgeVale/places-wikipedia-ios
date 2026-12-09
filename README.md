@@ -35,7 +35,7 @@ vendor/
 Requires Xcode 27.2 and an iOS 17.6+ Simulator. `PlacesApp` and `PlacesKit`
 have no third-party dependencies and require no external setup.
 
-1. **Run Wikipedia's required one-time config script** before opening
+1. Run Wikipedia's required one-time config script before opening
    `Wikipedia.xcodeproj` (upstream `wikipedia-ios` does not commit
    `Configurations/OpenSourceDebug.xcconfig`, so Xcode will not build without
    generating it first):
