@@ -32,14 +32,21 @@ vendor/
 
 ## Running the Project
 
-Requires Xcode 27.2 (iOS 27.2 SDK) and an iOS 17.6+ Simulator. `PlacesApp` and
-`PlacesKit` have no third-party dependencies and require no external setup.
+Requires Xcode 27.2 and an iOS 17.6+ Simulator. `PlacesApp` and `PlacesKit`
+have no third-party dependencies and require no external setup.
 
-1. Install the modified Wikipedia app first:
+1. **Run Wikipedia's required one-time config script** before opening
+   `Wikipedia.xcodeproj` (upstream `wikipedia-ios` does not commit
+   `Configurations/OpenSourceDebug.xcconfig`, so Xcode will not build without
+   generating it first):
+   ```bash
+   (cd vendor/wikipedia-ios-releases-2026.12.02 && ./scripts/setup_bundle_id ci)
+   ```
+2. Install the modified Wikipedia app:
    Open `vendor/wikipedia-ios-releases-2026.12.02/Wikipedia.xcodeproj`, select
    the `Wikipedia` scheme, and run it (`Cmd+R`) on your chosen Simulator so
    the `wikipedia://` URL scheme is registered.
-2. Run `PlacesApp` on the same Simulator:
+3. Run `PlacesApp` on the same Simulator:
    Open `Places/PlacesApp/PlacesApp.xcodeproj`, select the `PlacesApp` scheme,
    and press `Cmd+R`.
 
