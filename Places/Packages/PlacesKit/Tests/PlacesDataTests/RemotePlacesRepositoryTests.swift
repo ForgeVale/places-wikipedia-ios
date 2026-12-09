@@ -79,7 +79,7 @@ struct RemotePlacesRepositoryTests {
         try #require(URL(string: "https://example.com/locations.json"))
     }
 
-    @Test("Decodes named and unnamed locations matching ABN AMRO payload shape")
+    @Test("Decodes named and unnamed locations matching remote payload shape")
     func decodesValidLocations() async throws {
         let sampleURL = try makeSampleURL()
         let json = """
@@ -198,7 +198,7 @@ struct RemotePlacesRepositoryTests {
         #expect(requests.first?.timeoutInterval == 27)
     }
 
-    @Test("Default endpoint points to ABN AMRO locations JSON")
+    @Test("Default endpoint points to remote locations JSON")
     func defaultEndpointMatchesSpecification() {
         #expect(
             PlacesEndpoint.defaultLocationsURLString
